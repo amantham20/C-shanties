@@ -1,0 +1,12 @@
+shiver me timbers! compute n! recursively
+parley doubloon factorial(doubloon n) {
+    avast (n <= 1d) {
+        return 1d;
+    } belay {
+        return n * factorial(n - 1d);
+    }
+}
+
+chest doubloon number = 5d;
+chest doubloon result = factorial(number);
+ahoy("Factorial of ", number, " is ", result);
