@@ -30,25 +30,27 @@ jobs:
         run: go vet ./...
 
       - name: go test
+        run: go test -count=1 ./...
+
+      # Race detector requires CGO. Limit to platforms where the runners ship
+      # a working toolchain; Windows runners have intermittent CGO/race issues
+      # and the non-race run above already covers correctness.
+      - name: go test -race
+        if: runner.os != 'Windows'
         run: go test -race -count=1 ./...
 
       - name: build CLI
+        shell: bash
         run: go build -o bin/shanty ./cmd/shanty
 
       - name: smoke run examples
-        if: runner.os != 'Windows'
+        shell: bash
         run: |
+          # `go build -o bin/shanty` produces shanty.exe on Windows; pick
+          # whichever binary the toolchain wrote.
+          BIN=./bin/shanty
+          [ -f ./bin/shanty.exe ] && BIN=./bin/shanty.exe
           for f in examples/*.shanty; do
             echo "=== $f ==="
-            ./bin/shanty run "$f"
+            "$BIN" run "$f"
           done
-
-      - name: smoke run examples (windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Get-ChildItem examples\*.shanty | ForEach-Object {
-            Write-Host "=== $($_.Name) ==="
-            & .\bin\shanty.exe run $_.FullName
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }

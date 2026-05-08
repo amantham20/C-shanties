@@ -127,8 +127,12 @@ func (i *Interpreter) execBlock(b *ast.Block, env *object.Environment) (object.O
 }
 
 func (i *Interpreter) execVarDecl(d *ast.VarDecl, env *object.Environment) *RuntimeError {
-	// If type names a class, this is an instance construction.
-	if isClassType(d.Type, env) {
+	// `Pirate p;` and `Pirate p(args);` go through the dedicated class
+	// instantiation path. A class-typed declaration with an explicit
+	// initializer (`chest Pirate p = Pirate(7d);` or `Pirate p = other;`)
+	// falls through to the normal evaluator below so the initializer is
+	// honored.
+	if d.Value == nil && isClassType(d.Type, env) {
 		return i.execClassInstanceDecl(d, env)
 	}
 	var val object.Object
@@ -207,6 +211,14 @@ func (i *Interpreter) execAssign(a *ast.AssignStmt, env *object.Environment) *Ru
 		}
 		if di.Value < 0 || di.Value >= int64(len(arr.Elements)) {
 			return errf(a.Line, a.Col, "index %d out of range [0, %d)", di.Value, len(arr.Elements))
+		}
+		// Honor the array's declared element type. Arrays produced by an
+		// untyped literal (e.g. a value returned from a function) have an
+		// empty ElemType and are skipped.
+		if arr.ElemType.Name != "" || arr.ElemType.Element != nil {
+			if err := checkType(arr.ElemType, val, a.Line, a.Col); err != nil {
+				return err
+			}
 		}
 		arr.Elements[di.Value] = val
 		return nil

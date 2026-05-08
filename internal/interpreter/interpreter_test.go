@@ -182,6 +182,50 @@ func TestUndefinedFunctionError(t *testing.T) {
 	}
 }
 
+func TestClassInitializerHonored(t *testing.T) {
+	// Regression: `chest Pirate p = Pirate(7d);` used to be silently routed
+	// to the no-arg ctor path, dropping the initializer.
+	got := mustRun(t, `
+		ship Pirate {
+			chest doubloon treasures;
+			beginsail(doubloon t) { treasures = t; }
+		}
+		chest Pirate p = Pirate(7d);
+		ahoy(p.treasures);
+	`)
+	if got != "7\n" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestClassInitializerFromAlias(t *testing.T) {
+	// Class-typed binding initialized from an existing instance.
+	got := mustRun(t, `
+		ship Pirate {
+			chest doubloon treasures;
+			beginsail(doubloon t) { treasures = t; }
+		}
+		Pirate jack(3d);
+		chest Pirate alias = jack;
+		ahoy(alias.treasures);
+	`)
+	if got != "3\n" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestArrayElementTypeMismatchOnAssign(t *testing.T) {
+	// Regression: `xs[i] = wrongType;` used to bypass the array's declared
+	// element type and silently store the bad value.
+	_, err := runSrc(t, `
+		chest doubloon[] xs = [1d, 2d];
+		xs[0] = "bad";
+	`)
+	if err == nil || !strings.Contains(err.Error(), "expected doubloon") {
+		t.Errorf("expected element-type error, got %v", err)
+	}
+}
+
 func TestLogicalShortCircuit(t *testing.T) {
 	got := mustRun(t, `
 		chest rum a = aye;
