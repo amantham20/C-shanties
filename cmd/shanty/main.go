@@ -13,6 +13,9 @@ import (
 	"github.com/amantham20/c-shanties/internal/parser"
 )
 
+// version is set by the release build via -ldflags "-X main.version=...".
+var version = "dev"
+
 const usage = `shanty - the C-shanties language interpreter
 
 Usage:
@@ -20,6 +23,7 @@ Usage:
   shanty repl                  Start an interactive REPL
   shanty tokens <file>         Print the token stream
   shanty ast <file>            Print the AST
+  shanty version               Print the build version
 `
 
 func main() {
@@ -48,6 +52,8 @@ func main() {
 			os.Exit(1)
 		}
 		os.Exit(dumpAST(os.Args[2]))
+	case "version", "--version", "-v":
+		fmt.Println(version)
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:
