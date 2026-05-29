@@ -1,0 +1,4 @@
+shiver me timbers! count from 1 to 10
+sail (chest doubloon i = 1d; i <= 10d; i = i + 1d) {
+    ahoy("Yo ho! Iteration ", i);
+}

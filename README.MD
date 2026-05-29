@@ -404,3 +404,60 @@ With this documentation, ye be ready to set sail on yer ship (class) adventures 
 * Final Members
 * Inheritance
 ---
+
+# Implementation
+
+C-shanties is implemented as a tree-walking interpreter in Go. The repo
+layout:
+
+```
+cmd/shanty/        CLI entry point
+internal/token/    token types
+internal/lexer/    source -> tokens (incl. "shiver me timbers!" comments)
+internal/ast/      AST node definitions
+internal/parser/   recursive-descent parser
+internal/object/   runtime values + lexical environments
+internal/interpreter/ tree-walker that evaluates the AST
+examples/          runnable .shanty programs (used by the golden test)
+```
+
+## Build and run
+
+```
+make build                          # produces bin/shanty
+./bin/shanty run examples/hello.shanty
+./bin/shanty repl
+./bin/shanty tokens examples/factorial.shanty   # debug: dump tokens
+./bin/shanty ast examples/factorial.shanty      # debug: dump AST
+make test                           # all unit tests + golden examples
+```
+
+## Implementation notes
+
+A few small details the original spec left implicit; resolved here so the
+interpreter has a definite answer:
+
+* **Float literal suffix.** Integer literals use the `d` suffix (per the
+  examples in this README, e.g. `10d`). Floating-point `piecesOfEight`
+  literals use a `p` suffix, e.g. `3.14p`. Plain `3.14` is also accepted.
+* **`belay` is the else keyword.** The factorial example earlier in this
+  README writes `else` inside an `avast`; that is a documentation typo. The
+  interpreter accepts only `belay`.
+* **Class instantiation with arguments.** `Pirate jack;` constructs an
+  instance with the no-arg `beginsail`. To pass arguments to the constructor,
+  use `Pirate jack(arg1, arg2);`.
+* **Method bodies see fields by bare name** (matching the README's
+  `return treasures;` example). `this` is also bound inside methods.
+* **Built-in `len(x)`** returns the length of an array or scroll.
+
+## What V1 covers
+
+Variables, all primitive types (`doubloon`, `piecesOfEight`, `scroll`,
+`buccaneer`, `rum`), array types (`T[]`) with literals, indexing and bounds
+checks, arithmetic and comparison operators, short-circuit `&&`/`||`,
+`avast`/`belay`, `while`, `sail`, `parley` functions with recursion,
+`return`, `ahoy`/`ayeCaptain`, single- and multi-line `shiver me timbers!`
+comments, and `ship` classes with `beginsail` constructors, fields, and
+methods. Inheritance, static members, and final members remain in
+"future plans".
+

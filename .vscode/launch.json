@@ -1,0 +1,78 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "shanty: run hello.shanty",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["run", "${workspaceFolder}/examples/hello.shanty"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: run factorial.shanty",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["run", "${workspaceFolder}/examples/factorial.shanty"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: run pirate_class.shanty",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["run", "${workspaceFolder}/examples/pirate_class.shanty"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: run current file",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["run", "${file}"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: dump AST for current file",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["ast", "${file}"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: dump tokens for current file",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["tokens", "${file}"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "shanty: REPL",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/shanty",
+            "args": ["repl"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "go: test all packages",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}",
+            "args": ["-test.v"],
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

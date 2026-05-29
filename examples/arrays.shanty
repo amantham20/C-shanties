@@ -1,0 +1,14 @@
+shiver me timbers! arrays: literal, index, mutate, length
+
+chest doubloon[] nums = [10d, 20d, 30d, 40d];
+ahoy("first: ", nums[0]);
+ahoy("third: ", nums[2]);
+
+nums[1] = 99d;
+ahoy("after set: ", nums[1]);
+
+chest doubloon total = 0d;
+sail (chest doubloon i = 0d; i < len(nums); i = i + 1d) {
+    total = total + nums[i];
+}
+ahoy("sum: ", total);

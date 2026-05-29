@@ -1,0 +1,25 @@
+shiver me timbers! ships, fields, constructors, and methods
+
+ship Pirate {
+    chest doubloon treasures;
+    chest scroll name;
+
+    beginsail(scroll n) {
+        name = n;
+        treasures = 0d;
+        ahoy("A new pirate has set sail: ", n);
+    }
+
+    parley void plunder(doubloon amount) {
+        treasures = treasures + amount;
+    }
+
+    parley doubloon countTreasures() {
+        return treasures;
+    }
+}
+
+Pirate jack("Captain Jack");
+jack.plunder(5d);
+jack.plunder(10d);
+ahoy(jack.name, " has ", jack.countTreasures(), " doubloons");

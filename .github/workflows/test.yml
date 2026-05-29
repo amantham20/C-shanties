@@ -1,0 +1,56 @@
+name: test
+
+on:
+  push:
+    branches: [main, master, "claude/**"]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: go ${{ matrix.go }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ["1.24.x"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test -count=1 ./...
+
+      # Race detector requires CGO. Limit to platforms where the runners ship
+      # a working toolchain; Windows runners have intermittent CGO/race issues
+      # and the non-race run above already covers correctness.
+      - name: go test -race
+        if: runner.os != 'Windows'
+        run: go test -race -count=1 ./...
+
+      - name: build CLI
+        shell: bash
+        run: go build -o bin/shanty ./cmd/shanty
+
+      - name: smoke run examples
+        shell: bash
+        run: |
+          # `go build -o bin/shanty` produces shanty.exe on Windows; pick
+          # whichever binary the toolchain wrote.
+          BIN=./bin/shanty
+          [ -f ./bin/shanty.exe ] && BIN=./bin/shanty.exe
+          for f in examples/*.shanty; do
+            echo "=== $f ==="
+            "$BIN" run "$f"
+          done
